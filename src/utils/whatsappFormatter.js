@@ -1,4 +1,4 @@
-import { WHATSAPP_NUMBER, RESTAURANT_NAME, DELIVERY_ZONES, PAYMENT_METHODS } from '../data/config';
+import { WHATSAPP_NUMBER, DELIVERY_ZONES, PAYMENT_METHODS } from '../data/config';
 import { formatCurrency } from './formatCurrency';
 
 function isMobile() {
@@ -14,6 +14,27 @@ function buildWebLink(message) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
+function formatPlacedTime() {
+  const d = new Date();
+  const opts = {
+    timeZone: 'Africa/Accra',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  };
+  const [datePart, timePart] = d.toLocaleString('en-GH', opts).split(', ');
+  return `${datePart} at ${timePart}`;
+}
+
+const ITEM_EMOJIS = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟'];
+
+function itemEmoji(index) {
+  return ITEM_EMOJIS[index] || `${index + 1}.`;
+}
+
 export function buildOrderMessage({
   items,
   itemsSubtotal,
@@ -26,73 +47,54 @@ export function buildOrderMessage({
   customerPhone,
   customerAddress,
   notes,
-  orderNotes,
   orderCode,
-  orderTime,
-  channel,
 }) {
   const zone = DELIVERY_ZONES.find((z) => z.id === zoneId);
   const zoneLabel = zone ? zone.label : '—';
   const paymentMethod = PAYMENT_METHODS.find((m) => m.id === payment);
   const paymentLabel = paymentMethod ? paymentMethod.label : payment;
+  const paymentShort = payment === 'momo' ? 'MoMo' : payment === 'cod' ? 'Cash' : paymentLabel;
 
   const lines = [];
-  lines.push(`*${RESTAURANT_NAME} — New Order*`);
-  lines.push(`Order: ${orderCode}`);
-  lines.push(`Time: ${orderTime}`);
-  lines.push(`Source: ${channel ? channel.channel : 'Direct'}`);
+  lines.push(`🚨 *NEW ORDER — #${orderCode}* 🚨`);
+  lines.push(
+    fulfillmentType === 'pickup'
+      ? '🏷️ *Type:* 🏪 Pickup'
+      : `🏷️ *Type:* 🛵 Delivery (${zoneLabel})`,
+  );
+  lines.push(`⏰ *Placed:* ${formatPlacedTime()}`);
   lines.push('');
 
-  lines.push(`*Customer Details*`);
-  lines.push(`Name: ${customerName || '—'}`);
-  lines.push(`Phone: ${customerPhone || '—'}`);
-  lines.push('');
-
-  lines.push(`*Fulfillment*`);
-  lines.push(`${fulfillmentType === 'pickup' ? 'Pickup' : 'Delivery'}${fulfillmentType === 'delivery' ? ` — ${zoneLabel}` : ''}`);
-  if (customerAddress) lines.push(`Address: ${customerAddress}`);
-  lines.push('');
-
-  lines.push(`*Payment Method*`);
-  lines.push(paymentLabel);
-  lines.push('');
-
-  lines.push(`*Items*`);
+  lines.push('*ITEMS ORDERED:*');
   items.forEach((item, index) => {
     const addOnTotal = item.addOns.reduce((a, addOn) => a + addOn.price, 0);
     const unitPrice = item.price + addOnTotal;
     const lineTotal = unitPrice * item.qty;
-    lines.push(`${index + 1}. ${item.name} x${item.qty} — ${formatCurrency(lineTotal)}`);
+    lines.push(
+      `${itemEmoji(index)} *${item.qty}x ${item.name}${item.size ? ` (${item.size.label})` : ''}* — ${formatCurrency(lineTotal)}`,
+    );
     item.addOns.forEach((addOn) => {
-      lines.push(`    + ${addOn.name} (+${formatCurrency(addOn.price)})`);
+      lines.push(`   + ${addOn.name} (+${formatCurrency(addOn.price)})`);
     });
     const note = notes[item.cartItemId];
-    if (note) lines.push(`    Note: ${note}`);
+    if (note) lines.push(`   📝 _Prep Note: ${note}_`);
   });
 
-  if (Object.values(notes).some((n) => n && n.trim())) {
-    lines.push('');
-    lines.push(`*Item Notes*`);
-    Object.entries(notes).forEach(([key, value]) => {
-      if (value && value.trim()) {
-        const item = items.find((i) => i.cartItemId === key);
-        const itemLabel = item ? item.name : 'Item';
-        lines.push(`  • ${itemLabel}: ${value}`);
-      }
-    });
-  }
-
-  if (orderNotes && orderNotes.trim()) {
-    lines.push('');
-    lines.push(`*Special Instructions*`);
-    lines.push(orderNotes);
-  }
+  lines.push('');
+  lines.push('*BILLING:*');
+  lines.push(`• Items: ${formatCurrency(itemsSubtotal)}`);
+  lines.push(`• Delivery: ${formatCurrency(deliveryFee)}`);
+  lines.push(`• *GRAND TOTAL: ${formatCurrency(grandTotal)}* (${paymentShort})`);
 
   lines.push('');
-  lines.push(`*Totals*`);
-  lines.push(`Subtotal: ${formatCurrency(itemsSubtotal)}`);
-  lines.push(`Delivery: ${formatCurrency(deliveryFee)}`);
-  lines.push(`Total: ${formatCurrency(grandTotal)}`);
+  if (customerName || customerPhone || customerAddress) {
+    lines.push('*DELIVERY DETAILS:*');
+    lines.push(`👤 ${customerName || '—'} | ☎️ ${customerPhone || '—'}`);
+    if (customerAddress) {
+      lines.push(`📍 ${customerAddress}${zoneLabel && zoneLabel !== '—' ? `, ${zoneLabel}` : ''}`);
+      lines.push('🗺️ Maps Pin: [Insert Link if shared]');
+    }
+  }
 
   const message = lines.join('\n');
   const url = isMobile() ? buildDeepLink(message) : buildWebLink(message);

@@ -42,10 +42,11 @@ export const useCartStore = create((set) => ({
   orderCode: orderCode(),
   orderTime: nowIso(),
 
-  addItem: (item, selectedAddOnIds = [], qty = 1) => {
+  addItem: (item, selectedAddOnIds = [], qty = 1, size = null) => {
     set((state) => {
       const addOnIds = [...selectedAddOnIds].sort();
-      const cartItemId = `${item.id}|${addOnIds.join(',')}`;
+      const sizeLabel = size ? size.label : '';
+      const cartItemId = `${item.id}|${sizeLabel}|${addOnIds.join(',')}`;
 
       const existing = state.items.find((i) => i.cartItemId === cartItemId);
 
@@ -59,7 +60,8 @@ export const useCartStore = create((set) => ({
               cartItemId,
               id: item.id,
               name: item.name,
-              price: item.price,
+              price: size ? size.price : item.price,
+              size: size ? { label: size.label, price: size.price } : null,
               image: item.image,
               addOns: addOnIds.map((aid) => {
                 const addOn = item.addOns.find((a) => a.id === aid);

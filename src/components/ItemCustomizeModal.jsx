@@ -6,6 +6,7 @@ export function ItemCustomizeModal({ item, isOpen, onClose, initialQty = 1 }) {
   const [selectedAddOns, setSelectedAddOns] = useState(() => new Set());
   const [note, setNote] = useState('');
   const [qty, setQty] = useState(initialQty);
+  const [selectedSize, setSelectedSize] = useState(() => (item.sizes && item.sizes.length > 0 ? item.sizes[0] : null));
 
   const addItem = useCartStore((state) => state.addItem);
   const addNoteStore = useCartStore((state) => state.addNote);
@@ -19,9 +20,9 @@ export function ItemCustomizeModal({ item, isOpen, onClose, initialQty = 1 }) {
 
   const handleConfirm = () => {
     const addOnIds = [...selectedAddOns].sort();
-    addItem(item, addOnIds, qty);
+    addItem(item, addOnIds, qty, selectedSize);
     if (note.trim()) {
-      const cartItemId = `${item.id}|${addOnIds.join(',')}`;
+      const cartItemId = `${item.id}|${selectedSize?.label ?? ''}|${addOnIds.join(',')}`;
       addNoteStore(cartItemId, note.trim());
     }
     onClose();
@@ -33,7 +34,8 @@ export function ItemCustomizeModal({ item, isOpen, onClose, initialQty = 1 }) {
     (sum, addOn) => sum + (selectedAddOns.has(addOn.id) ? addOn.price : 0),
     0,
   );
-  const unitPrice = item.price + addOnTotal;
+  const sizePrice = selectedSize?.price ?? item.price;
+  const unitPrice = sizePrice + addOnTotal;
 
   return (
     <div
@@ -93,6 +95,33 @@ export function ItemCustomizeModal({ item, isOpen, onClose, initialQty = 1 }) {
               </button>
             </div>
           </div>
+
+          {item.sizes && item.sizes.length > 1 && (
+            <fieldset className="border border-border-subtle rounded-lg p-3">
+              <legend className="px-2 text-sm font-bold text-festive-crimson">Choose size</legend>
+              <div className="flex flex-col gap-1">
+                {item.sizes.map((size) => {
+                  const checked = selectedSize?.label === size.label;
+                  return (
+                    <label
+                      key={size.label}
+                      className={`flex items-center gap-3 min-h-[48px] rounded-lg px-2 cursor-pointer ${checked ? 'bg-festive-gold-soft' : ''}`}
+                    >
+                      <input
+                        type="radio"
+                        name="size"
+                        className="w-5 h-5 rounded text-festive-crimson focus:ring-festive-gold"
+                        checked={checked}
+                        onChange={() => setSelectedSize(size)}
+                      />
+                      <span className="text-sm text-ink-secondary flex-1">{size.label}</span>
+                      <span className="text-sm font-bold text-festive-warning">{formatCurrency(size.price)}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
 
           {item.addOns && item.addOns.length > 0 && (
             <fieldset className="border border-border-subtle rounded-lg p-3">

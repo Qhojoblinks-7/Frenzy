@@ -63,7 +63,7 @@ export function CartDrawer({ isOpen, onClose, onCheckout }) {
                     loading="lazy"
                   />
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm font-semibold text-ink-primary">{item.name}</div>
+                    <div className="text-sm font-semibold text-ink-primary">{item.name}{item.size ? ` (${item.size.label})` : ''}</div>
                     <div className="text-xs font-bold text-festive-warning">
                       {formatCurrency(unitPrice)} × {item.qty}
                     </div>

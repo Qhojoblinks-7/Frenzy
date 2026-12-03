@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useCartStore, selectItemCount, selectGrandTotal } from '../state/useCartStore';
+import { LOGO_URL } from '../data/config';
 import { formatCurrency } from '../utils/formatCurrency';
 
 export function HeaderBar({ onCartToggle, onSearch }) {
@@ -23,7 +24,14 @@ export function HeaderBar({ onCartToggle, onSearch }) {
       <div className="w-full">
         {/* Row 1: brand + cart. Wraps cleanly down to 320px. */}
         <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-2 min-w-0 font-bold">FRENZY</div>
+          <div className="flex items-center gap-2 min-w-0 shrink-0">
+            <img
+              src={LOGO_URL}
+              alt="Festive Eats"
+              className="h-8 w-auto object-contain shrink-0"
+              loading="lazy"
+            />
+          </div>
 
           <div className="flex items-center gap-2 shrink-0">
             {itemCount > 0 && (

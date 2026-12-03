@@ -43,7 +43,11 @@ export function MenuItemCard({ item, onCustomize }) {
       <div className="p-4 flex flex-col gap-3">
         <div className="flex justify-between items-baseline gap-2">
           <h3 className="text-lg font-bold text-ink-primary">{item.name}</h3>
-          <span className="text-lg font-bold text-festive-warning">{item.price.toFixed(2)}</span>
+          <span className="text-lg font-bold text-festive-warning">
+            {item.sizes
+              ? `${Math.min(...item.sizes.map((s) => s.price)).toFixed(2)} — ${Math.max(...item.sizes.map((s) => s.price)).toFixed(2)}`
+              : item.price.toFixed(2)}
+          </span>
         </div>
         <p className="text-sm text-ink-secondary line-clamp-2">{item.description}</p>
 
