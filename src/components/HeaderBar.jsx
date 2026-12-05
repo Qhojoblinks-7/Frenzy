@@ -28,8 +28,9 @@ export function HeaderBar({ onCartToggle, onSearch }) {
             <img
               src={LOGO_URL}
               alt="Festive Eats"
-              className="h-8 w-auto object-contain shrink-0"
+              className="h-12 sm:h-14 w-auto object-contain shrink-0"
               loading="lazy"
+              onError={() => setLogoFailed(true)}
             />
           </div>
 

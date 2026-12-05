@@ -21,8 +21,8 @@ export function MenuItemCard({ item, onCustomize }) {
 
   return (
     <article className="bg-surface-card border border-border-subtle rounded-xl overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-festive-crimson/10 border-transparent hover:border-festive-crimson">
-      <div className="relative h-48 overflow-hidden bg-surface-muted">
-        <img src={item.image} alt={item.name} className="w-full h-full object-cover" loading="lazy" />
+      <div className="relative h-64 overflow-hidden bg-surface-muted flex items-center justify-center">
+        <img src={item.image} alt={item.name} className="w-full h-full object-contain" loading="lazy" />
         {item.badge && (
           <span className="absolute top-2 left-2 bg-festive-crimson text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-tighter">
             {item.badge}
