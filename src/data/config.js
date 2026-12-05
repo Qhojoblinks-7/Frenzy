@@ -1,7 +1,7 @@
 export const RESTAURANT_NAME = 'Festive Eats';
 export const TAGLINE = 'Festive season specials — fresh, hot, and ready for celebrations.';
 export const LOGO_URL = '/assets/logo.png';
-export const WHATSAPP_NUMBER = '233555840147';
+export const WHATSAPP_NUMBER = '233559924965';
 export const CURRENCY = 'GHS';
 
 export const PAYMENT_METHODS = [
