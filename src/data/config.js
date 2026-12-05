@@ -5,7 +5,7 @@ export const WHATSAPP_NUMBER = '233559924965';
 export const CURRENCY = 'GHS';
 
 export const PAYMENT_METHODS = [
-  { id: 'momo', label: 'Mobile Money (MoMo)', note: 'Pay via MoMo after order confirmation' },
+  { id: 'momo', label: 'Mobile Money (MoMo)', note: 'Pay via MoMo after order confirmation ' },
   { id: 'cod', label: 'Cash on Delivery / Pickup', note: 'Pay cash upon arrival' },
 ];
 
