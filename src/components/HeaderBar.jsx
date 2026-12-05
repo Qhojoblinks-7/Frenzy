@@ -30,7 +30,6 @@ export function HeaderBar({ onCartToggle, onSearch }) {
               alt="Festive Eats"
               className="h-12 sm:h-14 w-auto object-contain shrink-0"
               loading="lazy"
-              onError={() => setLogoFailed(true)}
             />
           </div>
 

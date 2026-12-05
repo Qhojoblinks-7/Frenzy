@@ -1,12 +1,11 @@
-import { useCartStore, selectItemCount, selectItemsSubtotal, selectDeliveryFee, selectGrandTotal } from '../state/useCartStore';
+import { useCartStore, selectItemCount, selectItemsSubtotal } from '../state/useCartStore';
 import { formatCurrency } from '../utils/formatCurrency';
 
 export function CartDrawer({ isOpen, onClose, onCheckout }) {
   const items = useCartStore((state) => state.items);
   const notes = useCartStore((state) => state.notes);
   const itemsSubtotal = useCartStore(selectItemsSubtotal);
-  const deliveryFee = useCartStore(selectDeliveryFee);
-  const grandTotal = useCartStore(selectGrandTotal);
+  const grandTotal = useCartStore(selectItemsSubtotal);
   const itemCount = useCartStore(selectItemCount);
   const removeItem = useCartStore((state) => state.removeItem);
   const updateQuantity = useCartStore((state) => state.updateQuantity);
@@ -129,7 +128,7 @@ export function CartDrawer({ isOpen, onClose, onCheckout }) {
             </div>
             <div className="flex justify-between text-sm text-ink-secondary">
               <span>Delivery</span>
-              <span>{formatCurrency(deliveryFee)}</span>
+              <span>Negotiated with restaurant</span>
             </div>
             <div className="flex justify-between text-lg font-bold text-ink-primary border-t border-border-subtle pt-2">
               <span>Total</span>

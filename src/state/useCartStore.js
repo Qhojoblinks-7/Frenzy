@@ -27,8 +27,7 @@ export const selectDeliveryFee = (state) => {
   return zone ? zone.fee : 0;
 };
 
-export const selectGrandTotal = (state) =>
-  selectItemsSubtotal(state) + selectDeliveryFee(state);
+export const selectGrandTotal = (state) => selectItemsSubtotal(state);
 
 export const useCartStore = create((set) => ({
   items: [],

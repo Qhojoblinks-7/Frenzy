@@ -52,7 +52,7 @@ export function ItemCustomizeModal({ item, isOpen, onClose, initialQty = 1 }) {
 
         <div className="px-4 sm:px-6 py-4 border-b border-border-subtle flex justify-between items-center gap-3 shrink-0">
           <h2 className="text-lg sm:text-xl font-bold text-festive-crimson truncate">
-            Make it yours
+            Customize {item.name}
           </h2>
           <button
             type="button"

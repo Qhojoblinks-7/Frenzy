@@ -21,8 +21,8 @@ export function MenuItemCard({ item, onCustomize }) {
 
   return (
     <article className="bg-surface-card border border-border-subtle rounded-xl overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-festive-crimson/10 border-transparent hover:border-festive-crimson">
-      <div className="relative h-64 overflow-hidden bg-surface-muted flex items-center justify-center">
-        <img src={item.image} alt={item.name} className="w-full h-full object-contain" loading="lazy" />
+      <div className="relative h-64 overflow-hidden bg-surface-muted">
+        <img src={item.image} alt={item.name} className="w-full h-full object-cover" loading="lazy" />
         {item.badge && (
           <span className="absolute top-2 left-2 bg-festive-crimson text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-tighter">
             {item.badge}
@@ -73,7 +73,7 @@ export function MenuItemCard({ item, onCustomize }) {
           </div>
           <div className="flex-1 flex flex-col gap-2">
             <button type="button" className="bg-transparent border border-festive-gold text-festive-warning min-h-[44px] px-3 rounded-lg text-sm font-medium hover:bg-festive-gold-soft active:bg-festive-gold-soft transition-colors disabled:opacity-50 disabled:cursor-not-allowed" onClick={handleCustomize} disabled={soldOut}>
-              Make It Yours
+              Customize
             </button>
             <button type="button" className="bg-festive-crimson text-white min-h-[44px] px-4 rounded-lg text-sm font-bold hover:bg-festive-crimson-dark active:bg-festive-crimson-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed" onClick={handleAdd} disabled={soldOut}>
               {soldOut ? 'Sold Out' : 'Grab It'}
