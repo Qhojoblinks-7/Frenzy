@@ -6,7 +6,7 @@ import { formatCurrency } from '../utils/formatCurrency';
 
 export function CheckoutModal({ isOpen, onClose, onSubmit }) {
   const [delivery, setDelivery] = useState(true);
-  const [zoneId, setZoneId] = useState(DELIVERY_ZONES[0].id);
+  const [zoneId, setZoneId] = useState('');
   const [payment, setPayment] = useState('momo');
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
@@ -24,11 +24,10 @@ export function CheckoutModal({ isOpen, onClose, onSubmit }) {
 
   const channel = getChannel();
 
-  const zone = DELIVERY_ZONES.find((z) => z.id === zoneId);
-  const deliveryFee = delivery ? (zone ? zone.fee : 0) : 0;
-  const grandTotal = itemsSubtotal + deliveryFee;
+  const deliveryFee = 0;
+  const grandTotal = itemsSubtotal;
 
-  const isValid = customerName.trim() && customerPhone.trim() && (delivery ? customerAddress.trim() : true);
+  const isValid = customerName.trim() && customerPhone.trim() && (delivery ? (customerAddress.trim() && zoneId) : true);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -161,9 +160,12 @@ export function CheckoutModal({ isOpen, onClose, onSubmit }) {
                   onChange={(e) => setZoneId(e.target.value)}
                   className="border border-border-subtle rounded-lg px-3 py-3 text-base bg-surface-card focus:outline-none focus:ring-2 focus:ring-festive-gold"
                 >
+                  <option value="" disabled>
+                    Select your delivery zone
+                  </option>
                   {DELIVERY_ZONES.map((z) => (
                     <option key={z.id} value={z.id}>
-                      {z.label} — {formatCurrency(z.fee)}
+                      {z.label}
                     </option>
                   ))}
                 </select>
@@ -179,8 +181,11 @@ export function CheckoutModal({ isOpen, onClose, onSubmit }) {
                   className="border border-border-subtle rounded-lg px-3 py-3 text-base focus:outline-none focus:ring-2 focus:ring-festive-gold"
                   value={customerAddress}
                   onChange={(e) => setCustomerAddress(e.target.value)}
-                  placeholder="House no., street, nearby landmark"
+                  placeholder="Paste your Google Maps location link or address"
                 />
+                <p className="text-xs text-ink-muted mt-1">
+                  💡 Tip: Open Google Maps → tap your location → Share → Copy link → paste here
+                </p>
               </div>
             </>
           )}
@@ -234,11 +239,11 @@ export function CheckoutModal({ isOpen, onClose, onSubmit }) {
             </div>
             <div className="flex justify-between text-sm text-ink-secondary">
               <span>{delivery ? 'Delivery' : 'Pickup'}</span>
-              <span>{formatCurrency(delivery ? deliveryFee : 0)}</span>
+              <span>{delivery ? 'Negotiated with restaurant' : 'Free'}</span>
             </div>
             <div className="flex justify-between text-lg font-bold text-ink-primary border-t border-border-subtle pt-2">
               <span>Total</span>
-              <span>{formatCurrency(grandTotal)}</span>
+              <span>{delivery && !zoneId ? '—' : formatCurrency(grandTotal)}</span>
             </div>
           </div>
 

@@ -83,7 +83,7 @@ export function buildOrderMessage({
   lines.push('');
   lines.push('*BILLING:*');
   lines.push(`• Items: ${formatCurrency(itemsSubtotal)}`);
-  lines.push(`• Delivery: ${formatCurrency(deliveryFee)}`);
+  lines.push(`• Delivery: ${deliveryFee > 0 ? formatCurrency(deliveryFee) : 'Negotiated with restaurant'}`);
   lines.push(`• *GRAND TOTAL: ${formatCurrency(grandTotal)}* (${paymentShort})`);
 
   lines.push('');
@@ -92,7 +92,11 @@ export function buildOrderMessage({
     lines.push(`👤 ${customerName || '—'} | ☎️ ${customerPhone || '—'}`);
     if (customerAddress) {
       lines.push(`📍 ${customerAddress}${zoneLabel && zoneLabel !== '—' ? `, ${zoneLabel}` : ''}`);
-      lines.push('🗺️ Maps Pin: [Insert Link if shared]');
+      if (/https?:\/\//.test(customerAddress)) {
+        lines.push(`🗺️ Maps Pin: ${customerAddress}`);
+      } else {
+        lines.push('🗺️ Maps Pin: [Share your Google Maps link]');
+      }
     }
   }
 
